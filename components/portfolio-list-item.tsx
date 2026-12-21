@@ -1,5 +1,18 @@
 import type { PortfolioEntry } from "@/lib/notion";
 import { EntryAvatar } from "./entry-avatar";
+import type { PointerEvent } from "react";
+
+function followPointer(event: PointerEvent<HTMLLIElement>) {
+  if (event.pointerType === "touch") return;
+  const art = event.currentTarget.querySelector<SVGSVGElement>(".bot-art");
+  if (!art) return;
+  const bounds = art.getBoundingClientRect();
+  const x = event.clientX - bounds.left - bounds.width / 2;
+  const y = event.clientY - bounds.top - bounds.height / 2;
+  const distance = Math.max(200, Math.hypot(x, y));
+  art.style.setProperty("--look-x", String(x / distance));
+  art.style.setProperty("--look-y", String(y / distance));
+}
 
 export function PortfolioListItem({
   entry,
@@ -9,7 +22,10 @@ export function PortfolioListItem({
   const { name, description, link } = entry;
 
   return (
-    <li className="group flex items-start gap-3 py-4">
+    <li
+      className="flex items-start gap-3 py-4"
+      onPointerMove={entry.type === "Bot" ? followPointer : undefined}
+    >
       <EntryAvatar entry={entry} />
       <div className="min-w-0 flex-1">
         <h2 className="break-words font-semibold">

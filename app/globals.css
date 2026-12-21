@@ -64,13 +64,49 @@ html {
   animation: bounce-down 1.8s ease-in-out infinite;
 }
 
-@keyframes bot-avatar-bounce {
-  35% { transform: translateY(-3px) rotate(-8deg); }
-  70% { transform: translateY(-1px) rotate(5deg); }
+.bot-art {
+  --x: .32;
+  --y: -.2;
+}
+
+.bot-body {
+  transform-origin: 50% 95%;
+  transform: translate(calc(1.7% * var(--x)), calc(1% * var(--y))) rotate(calc(5deg * var(--x)));
+}
+
+.bot-eyes {
+  transform-origin: 52% 55%;
+  transform: translate(calc(12% * var(--x)), calc(10% * var(--y)))
+    scale(calc(1 - .22 * max(var(--x), -1 * var(--x))), calc(1 - .14 * max(var(--y), -1 * var(--y))));
+}
+
+.bot-eyes use:last-child {
+  opacity: 0;
+}
+
+@keyframes bot-hop {
+  30% { translate: 0 -8%; scale: .96 1.04; }
+  70% { translate: 0 0; scale: 1.035 .965; }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .group:hover .bot-avatar-art {
-    animation: bot-avatar-bounce 420ms ease-in-out;
+  .bot-body, .bot-eyes {
+    transition: transform 260ms cubic-bezier(.2, .8, .3, 1.08);
   }
+
+  .bot-eyes use {
+    transition: opacity 90ms;
+  }
+
+  li:hover > .bot-art {
+    --x: var(--look-x, .32);
+    --y: var(--look-y, -.2);
+  }
+
+  li:hover > .bot-art .bot-body {
+    animation: bot-hop 420ms ease-in-out;
+  }
+
+  li:hover > .bot-art .bot-eyes use:first-child { opacity: 0; }
+  li:hover > .bot-art .bot-eyes use:last-child { opacity: 1; }
 }
